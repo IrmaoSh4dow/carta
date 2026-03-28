@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Thomas & Serafine | Crónicas de un amor inesperado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #14142b 50%, #0a0a1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', 'Times New Roman', 'Book Antiqua', serif;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de cielo estrellado */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(2px 2px at 15px 25px, rgba(255,215,0,0.4), rgba(0,0,0,0)),
+                              radial-gradient(1px 1px at 50px 80px, rgba(255,200,100,0.5), rgba(0,0,0,0)),
+                              radial-gradient(3px 3px at 120px 200px, rgba(255,220,80,0.3), rgba(0,0,0,0));
+            background-size: 200px 200px, 180px 180px, 250px 250px;
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Contenedor principal */
+        .book-container {
+            perspective: 2200px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .book:hover {
+            transform: translateY(-5px) rotateX(1deg);
+        }
+
+        .book-inner {
+            position: relative;
+            background: linear-gradient(145deg, #fffaf0 0%, #fff5e6 100%);
+            border-radius: 12px;
+            box-shadow: 
+                0 35px 60px rgba(0,0,0,0.5),
+                0 0 0 1px rgba(255,215,0,0.2),
+                inset 0 1px 4px rgba(255,245,215,0.8);
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        /* Lomo con colores ucranianos */
+        .book-spine {
+            position: absolute;
+            left: -18px;
+            top: 0;
+            bottom: 0;
+            width: 18px;
+            background: linear-gradient(110deg, 
+                rgba(0,87,184,0.95) 0%,
+                rgba(255,215,0,0.9) 30%,
+                rgba(0,87,184,0.95) 70%,
+                rgba(0,60,130,1) 100%);
+            border-radius: 4px 0 0 4px;
+            box-shadow: -3px 0 8px rgba(0,0,0,0.3);
+            z-index: 20;
+        }
+
+        /* Marcador con iniciales */
+        .bookmark {
+            position: absolute;
+            top: 0;
+            right: 30px;
+            width: 40px;
+            height: 85px;
+            background: linear-gradient(135deg, #0057b8, #ffd700);
+            clip-path: polygon(0% 0%, 100% 0%, 100% 85%, 50% 100%, 0% 85%);
+            z-index: 30;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bookmark:hover {
+            transform: translateY(5px);
+        }
+
+        .bookmark::before {
+            content: 'T❤️S';
+            font-size: 12px;
+            position: absolute;
+            top: 18px;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            letter-spacing: 2px;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Contenedor de páginas */
+        .pages-container {
+            position: relative;
+            width: 100%;
+            min-height: 720px;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 720px;
+            background: linear-gradient(145deg, #fffef9 0%, #fffaf2 100%);
+            border-radius: 6px;
+            backface-visibility: hidden;
+            transform-origin: left center;
+            transition: transform 0.85s cubic-bezier(0.4, 0.2, 0.2, 0.9);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 55px 65px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .page.active {
+            position: relative;
+            transform: rotateY(0deg);
+            z-index: 30;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .page.turned {
+            transform: rotateY(-175deg);
+            z-index: 5;
+            box-shadow: -8px 0 20px rgba(0,0,0,0.18);
+        }
+
+        /* Decoración de página */
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            right: 30px;
+            bottom: 20px;
+            border: 1px solid rgba(0,87,184,0.15);
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .page-number {
+            text-align: center;
+            font-size: 12px;
+            color: #b8a28c;
+            margin-top: auto;
+            padding-top: 35px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .chapter-badge {
+            display: inline-block;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #0057b8;
+            border-bottom: 1px solid #ffd700;
+            padding-bottom: 8px;
+            margin-bottom: 25px;
+            font-family: monospace;
+        }
+
+        .title-main {
+            font-size: 46px;
+            color: #0057b8;
+            text-align: center;
+            margin: 20px 0 15px;
+            font-family: 'Dancing Script', cursive;
+            font-weight: normal;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+            line-height: 1.3;
+        }
+
+        .author-note {
+            text-align: center;
+            font-size: 14px;
+            color: #ffb347;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .content {
+            flex: 1;
+            font-size: 17px;
+            line-height: 1.9;
+            color: #2a2a2a;
+            text-align: justify;
+        }
+
+        .poetic {
+            font-style: italic;
+            text-align: center;
+            margin: 35px 0;
+            padding: 25px 20px;
+            background: linear-gradient(135deg, rgba(0,87,184,0.05), rgba(255,215,0,0.08));
+            border-left: 4px solid #ffd700;
+            border-right: 4px solid #ffd700;
+            color: #4a4a6a;
+            font-size: 17px;
+            line-height: 1.8;
+            border-radius: 4px;
+        }
+
+        .dropcap {
+            font-size: 56px;
+            float: left;
+            font-family: 'Georgia', serif;
+            color: #ffd700;
+            text-shadow: 1px 1px 0 #0057b8;
+            margin-right: 18px;
+            line-height: 0.75;
+            font-weight: bold;
+        }
+
+        .signature {
+            text-align: right;
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #0057b8;
+            margin-top: 30px;
+        }
+
+        /* Controles */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 45px;
+            background: linear-gradient(to bottom, #fff5e8, #fef0e2);
+            border-top: 2px solid #ffd700;
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            z-index: 15;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #0057b8, #003d82);
+            color: #fff5e8;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #ffd700, #e6c200);
+            color: #003d82;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 14px;
+            color: #0057b8;
+            font-weight: bold;
+            font-family: monospace;
+            background: rgba(255,245,230,0.9);
+            padding: 8px 22px;
+            border-radius: 40px;
+            letter-spacing: 2px;
+        }
+
+        .dog-ear {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, transparent 50%, rgba(255,215,0,0.15) 50%);
+            border-radius: 0 0 4px 0;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 35;
+        }
+
+        .dog-ear:hover {
+            background: linear-gradient(135deg, transparent 50%, rgba(255,215,0,0.35) 50%);
+        }
+
+        /* Scroll */
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f5e8d8;
+            border-radius: 10px;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 10px;
+        }
+
+        /* Animaciones */
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes pageGlow {
+            0% { box-shadow: 0 0 0 0 rgba(255,215,0,0.4); }
+            100% { box-shadow: 0 0 20px 10px rgba(255,215,0,0); }
+        }
+
+        .floating-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUp 4.5s ease-out forwards;
+            font-size: 20px;
+        }
+
+        .page.active {
+            animation: pageGlow 0.6s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page {
+                padding: 35px 28px;
+                min-height: 600px;
+            }
+            .title-main {
+                font-size: 32px;
+            }
+            .content {
+                font-size: 15px;
+            }
+            .nav-btn {
+                padding: 8px 18px;
+                font-size: 13px;
+            }
+            .navigation {
+                padding: 15px 20px;
+            }
+            .book-spine {
+                left: -12px;
+                width: 12px;
+            }
+        }
+
+        /* Girasol decorativo */
+        .sunflower-decoration {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            font-size: 18px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <div class="book">
+            <div class="book-spine"></div>
+            <div class="bookmark" id="bookmark"></div>
+            <div class="book-inner">
+                <div class="pages-container" id="pagesContainer">
+                    
+                    <!-- Portada -->
+                    <div class="page" data-page="0">
+                        <div style="text-align: center; margin-top: 40px;">
+                            <div class="chapter-badge">✧ PARA SERAFINE ✧</div>
+                            <div class="title-main">Crónicas de un<br>amor inesperado</div>
+                            <div class="author-note">Por Thomas</div>
+                            <div style="margin: 45px 0;">
+                                <div style="font-size: 55px;">🌻💙💛</div>
+                            </div>
+                            <div style="margin-top: 45px;">
+                                <p style="font-size: 18px; color: #0057b8;">Para la mujer que llegó desde Los Ángeles</p>
+                                <p style="font-size: 16px; margin-top: 12px; color: #ffb347;">y me enseñó que el azul puede ser mi color favorito</p>
+                                <p style="font-size: 14px; margin-top: 20px; font-style: italic;">"Ти — моє світло" (Tú eres mi luz)</p>
+                            </div>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">I</div>
+                    </div>
+
+                    <!-- Capítulo 1: El encuentro -->
+                    <div class="page" data-page="1">
+                        <div class="chapter-badge">✦ LA LLEGADA ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Cuando llegaste</div>
+                        <div class="content">
+                            <p><span class="dropcap">L</span>a primera vez que la vi, fue cuando llegó al hospital por un traslado desde Los Ángeles. No dije nada. Solo me quedé viéndola. Algo en ella llamó mi atención de una forma que no supe explicar en ese momento.</p>
+                            
+                            <p>Después llegó el momento de hacerle la entrevista. Me presenté: — Thomas. Ella me miró y respondió: — Serafine. Fue un intercambio breve, pero en sus ojos vi algo que no pude olvidar.</p>
+                            
+                            <div class="poetic">
+                                "No dije nada en ese primer instante,<br>
+                                solo te miré y supe<br>
+                                que algo estaba cambiando<br>
+                                sin que pudiera detenerlo."
+                            </div>
+                            
+                            <p>No sabía entonces quién era, de dónde venía, qué la había traído hasta aquí. Solo sabía que quería volver a verla. Que aquel encuentro breve había dejado una marca que no se borraría con el tiempo.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">II</div>
+                    </div>
+
+                    <!-- Capítulo 2: Conociéndote -->
+                    <div class="page" data-page="2">
+                        <div class="chapter-badge">✦ CONOCIÉNDOTE ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Aprendiendo a conocerte</div>
+                        <div class="content">
+                            <p><span class="dropcap">N</span>o me lo contaste todo de una vez. Fue poco a poco. Un detalle aquí, una frase allá. Así te fui conociendo, Serafine. Así fui conectando contigo, sin prisas, como quien descubre un libro y no quiere llegar al final demasiado rápido.</p>
+                            
+                            <p>Cada turno se convertía en una excusa para estar cerca de ti. Cada palabra tuya era un regalo. Y poco a poco, sin darme cuenta, empezaste a ocupar cada rincón de mi mente, cada latido de mi corazón.</p>
+                            
+                            <div class="poetic">
+                                "No me lo dijiste todo de golpe,<br>
+                                me lo fuiste regalando,<br>
+                                como quien da migajas de pan<br>
+                                para que el pájaro vuelva cada día."
+                            </div>
+                            
+                            <p>Me enamoré de tu risa, de tu forma de cuidar a los pacientes como si fueran familia, de esa fuerza invisible que llevas dentro. Pero sobre todo, me enamoré de cómo me mirabas cuando creías que yo no veía.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">III</div>
+                    </div>
+
+                    <!-- Capítulo 3: El despertar -->
+                    <div class="page" data-page="3">
+                        <div class="chapter-badge">✦ EL MOMENTO ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Cuando supe</div>
+                        <div class="content">
+                            <p><span class="dropcap">E</span>ntendí que sentía algo por ti cuando te vi allí. Estabas dormida mientras veíamos una película juntos. Tu respiración era pausada, tu rostro en paz después de tantas horas de caos. Y en ese momento, no quería cerrar los ojos.</p>
+                            
+                            <p>Porque por primera vez en mucho tiempo, la realidad era mejor que el mundo de los sueños. Tú estabas ahí, real, tangible, a mi lado. Y el miedo a que todo esto fuera un espejismo me mantenía despierto, vigilando, admirando cada detalle de tu rostro.</p>
+                            
+                            <div class="poetic">
+                                "Dormías a mi lado mientras una película seguía,<br>
+                                y el mundo entero se detuvo.<br>
+                                No quería cerrar los ojos,<br>
+                                porque la realidad por fin<br>
+                                era mejor que los sueños."
+                            </div>
+                            
+                            <p>Ahí supe que no era solo un enamoramiento pasajero. Ahí entendí que te estaba amando. Y desde ese día, no he podido dejar de hacerlo.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">IV</div>
+                    </div>
+
+                    <!-- Capítulo 4: El color azul -->
+                    <div class="page" data-page="4">
+                        <div class="chapter-badge">✦ TUS OJOS ✦</div>
+                        <div class="title-main" style="font-size: 34px;">El color que cambió todo</div>
+                        <div class="content">
+                            <p><span class="dropcap">N</span>o me gustaba el color azul. Sinceramente, nunca fue un color que me llamara la atención. Lo veía frío, distante, algo que no despertaba nada en mí.</p>
+                            
+                            <p>Hasta que vi el color de tus ojos.</p>
+                            
+                            <p>Ahora el azul es mi color favorito. Porque cada vez que lo veo, pienso en ti. En esa mirada que un día cruzó la mía y cambió mi mundo. En esos ojos que guardan historias que aún no me has contado, que reflejan una fuerza que admiro y una ternura que me desarma.</p>
+                            
+                            <div class="poetic">
+                                "Nunca me gustó el azul,<br>
+                                hasta que vi el color de tus ojos.<br>
+                                Ahora lo busco en todas partes,<br>
+                                como quien busca un recuerdo<br>
+                                que no quiere olvidar."
+                            </div>
+                            
+                            <p>Gracias por enseñarme que los colores pueden cambiar. Gracias por mostrarme que hasta lo que creía indiferente puede convertirse en lo más importante, si se mira con los ojos adecuados.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">V</div>
+                    </div>
+
+                    <!-- Capítulo 5: El miedo y la distancia -->
+                    <div class="page" data-page="5">
+                        <div class="chapter-badge">✦ TUS MIEDOS ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Lo que callas</div>
+                        <div class="content">
+                            <p><span class="dropcap">S</span>é por qué a veces te alejas. Sé que llevas el peso de una familia en peligro, de una guerra que no elegiste, de un pasado que te persigue. Entiendo que quieras protegerme. Entiendo que quieras que me aleje.</p>
+                            
+                            <p>Pero no puedo seguir esas palabras. No puedo hacer como que nunca pasó nada. Como que nunca nos conocimos. Como si lo que siento por ti fuera tan insignificante que pudiera borrarse con un gesto.</p>
+                            
+                            <div class="poetic">
+                                "Me dices que me aleje,<br>
+                                que es peligroso quedarse.<br>
+                                Pero no entiendes, Serafine,<br>
+                                que el verdadero peligro<br>
+                                es vivir sin ti."
+                            </div>
+                            
+                            <p>Me enamoré de ti. Y en alguna pequeña parte del camino, dejé de solo enamorarme y empecé a amarte. Y sinceramente, no quiero dejar de hacerlo. No quiero saber cómo es un mundo en el que no estás.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">VI</div>
+                    </div>
+
+                    <!-- Capítulo 6: La luz en la oscuridad -->
+                    <div class="page" data-page="6">
+                        <div class="chapter-badge">✦ MI LUZ ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Lo que eres para mí</div>
+                        <div class="content">
+                            <p><span class="dropcap">L</span>legaste y fuiste como una luz que brilló en la oscuridad de mi mente. No sabía que estaba tan oscuro hasta que apareciste. No sabía que podía sentirse tan vacío hasta que llegaste y lo llenaste todo.</p>
+                            
+                            <p>Siempre dices que no quieres ser la razón de vivir de alguien. Y respeto eso. Lo respeto profundamente. Pero también es una verdad innegable que a tu lado la vida se siente mejor. Más bonita. Más pacífica. Más tranquila.</p>
+                            
+                            <div class="poetic">
+                                "No eres mi única razón para vivir,<br>
+                                pero sí eres la razón<br>
+                                por la que vivir se siente<br>
+                                como un regalo cada día."
+                            </div>
+                            
+                            <p>Y eso, Serafine, me da ganas de vivirla. Cada amanecer contigo es un milagro. Cada atardecer a tu lado es un poema. Tú me diste algo que creía perdido: las ganas de seguir adelante.</p>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">VII</div>
+                    </div>
+
+                    <!-- Capítulo 7: La frase -->
+                    <div class="page" data-page="7">
+                        <div class="chapter-badge">✦ UNA FRASE ✦</div>
+                        <div class="title-main" style="font-size: 34px;">Robada del alma</div>
+                        <div class="content">
+                            <p><span class="dropcap">C</span>omo te lo dije en su momento, y perdóname por robarme una frase que no me pertenece, pero que en verdad siento con el alma:</p>
+                            
+                            <div class="poetic" style="font-size: 20px; margin: 40px 0;">
+                                "Mucha gente moriría por ti.<br>
+                                Mucha gente arriesgaría su vida por ti.<br>
+                                Pero yo quiero ser amable por ti."
+                            </div>
+                            
+                            <p>Porque cualquiera puede ofrecer heroísmo en un momento. Pero yo quiero ofrecerte constancia. Quiero ofrecerte días tranquilos, risas compartidas, un hombro donde apoyarte cuando el mundo pese demasiado.</p>
+                            
+                            <p>No quiero ser tu héroe. Quiero ser tu hogar. Quiero ser la persona con la que bajas la guardia, con la que dejas de luchar por un momento, con la que recuerdas que también mereces ser cuidada.</p>
+                            
+                            <div class="poetic">
+                                "No te pido que dejes de ser fuerte.<br>
+                                Solo te pido que me dejes<br>
+                                ser fuerte contigo."
+                            </div>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">VIII</div>
+                    </div>
+
+                    <!-- Capítulo 8: El mensaje final -->
+                    <div class="page" data-page="8">
+                        <div class="chapter-badge">✦ PARA SIEMPRE ✦</div>
+                        <div class="title-main" style="font-size: 38px;">No quiero un mundo sin ti</div>
+                        <div class="content">
+                            <p><span class="dropcap">S</span>é que el camino es difícil. Sé que no me quieres poner en peligro. Sé que tu familia está en riesgo, que tu pasado aún duele, que el miedo a perder a alguien más te hace querer alejarme.</p>
+                            
+                            <p>Pero también sé algo que tú aún no has aprendido: que el amor no es un peligro, es un salvavidas. Que la vida no se trata de sobrevivir sin sentir, sino de sentir incluso cuando da miedo.</p>
+                            
+                            <div class="poetic">
+                                "No puedo hacer como que nunca pasó nada.<br>
+                                No puedo fingir que nunca nos conocimos.<br>
+                                No puedo actuar como si lo que siento por ti<br>
+                                fuera tan insignificante que pudiera borrarse."
+                            </div>
+                            
+                            <p>Me enamoré de ti, Serafine. Y en alguna pequeña parte del camino, empecé a amarte. Y sinceramente, no quiero dejar de hacerlo.</p>
+                            
+                            <p>No quiero vivir en un mundo en el que tú no estés. No quiero despertar sabiendo que no te voy a ver. No quiero saber cómo es un día sin tu risa, sin tu voz, sin esa forma que tienes de mirarme como si yo también fuera importante.</p>
+                            
+                            <div class="poetic" style="background: rgba(255,215,0,0.1);">
+                                "Así que quédate.<br>
+                                Aunque dé miedo.<br>
+                                Aunque sea peligroso.<br>
+                                Aunque el mundo entero<br>
+                                nos diga que no.<br>
+                                Quédate.<br>
+                                Porque yo me quedo contigo."
+                            </div>
+                            
+                            <div class="signature">
+                                Siempre tuyo,<br>
+                                Thomas
+                            </div>
+                            <div style="margin-top: 15px; font-size: 12px; text-align: center; color: #ffb347;">
+                                🌻💙💛
+                            </div>
+                        </div>
+                        <div class="dog-ear"></div>
+                        <div class="sunflower-decoration">🌻</div>
+                        <div class="page-number">IX</div>
+                    </div>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn">◀ ANTERIOR</button>
+                    <span class="page-indicator" id="pageIndicator">PÁGINA I DE IX</span>
+                    <button class="nav-btn" id="nextBtn">SIGUIENTE ▶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pages = Array.from(document.querySelectorAll('.page'));
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const bookmark = document.getElementById('bookmark');
+        
+        let currentIndex = 0;
+        const totalPages = pages.length;
+        const romanPages = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+        
+        function updateBook() {
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'turned');
+                if (index === currentIndex) {
+                    page.classList.add('active');
+                } else if (index < currentIndex) {
+                    page.classList.add('turned');
+                }
+            });
+            
+            pageIndicator.textContent = `PÁGINA ${romanPages[currentIndex]} DE ${romanPages[totalPages-1]}`;
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === totalPages - 1;
+            
+            const activePage = document.querySelector('.page.active');
+            if (activePage) {
+                activePage.style.animation = 'none';
+                setTimeout(() => activePage.style.animation = 'pageGlow 0.6s ease-out', 10);
+            }
+            
+            localStorage.setItem('lastPageThomasSerafine', currentIndex);
+        }
+        
+        function createHeartExplosion() {
+            const symbols = ['💙', '💛', '🌻', '✨', '💕', '💖', '⭐', '🌻', '💙'];
+            for(let i = 0; i < 14; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'floating-particle';
+                    particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                    particle.style.left = Math.random() * window.innerWidth + 'px';
+                    particle.style.bottom = '-30px';
+                    particle.style.fontSize = (Math.random() * 25 + 12) + 'px';
+                    particle.style.opacity = Math.random() * 0.6 + 0.3;
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 4500);
+                }, i * 50);
+            }
+        }
+        
+        function nextPage() {
+            if (currentIndex < totalPages - 1) {
+                currentIndex++;
+                updateBook();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                createHeartExplosion();
+            }
+        }
+        
+        function prevPage() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateBook();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                createHeartExplosion();
+            }
+        }
+        
+        function goToBookmark() {
+            const savedPage = localStorage.getItem('lastPageThomasSerafine');
+            if (savedPage !== null && parseInt(savedPage) !== currentIndex) {
+                currentIndex = parseInt(savedPage);
+                updateBook();
+                createHeartExplosion();
+            }
+        }
+        
+        prevBtn.addEventListener('click', prevPage);
+        nextBtn.addEventListener('click', nextPage);
+        bookmark.addEventListener('click', goToBookmark);
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') { prevPage(); e.preventDefault(); }
+            else if (e.key === 'ArrowRight') { nextPage(); e.preventDefault(); }
+            else if (e.key === 'Home') { currentIndex = 0; updateBook(); e.preventDefault(); }
+            else if (e.key === 'End') { currentIndex = totalPages - 1; updateBook(); e.preventDefault(); }
+        });
+        
+        document.querySelectorAll('.dog-ear').forEach(corner => {
+            corner.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (currentIndex < totalPages - 1) nextPage();
+            });
+        });
+        
+        updateBook();
+        
+        setInterval(() => {
+            if (Math.random() > 0.8) createHeartExplosion();
+        }, 5000);
+        
+        console.log('%c📖 "Crónicas de un amor inesperado" 📖', 'color: #0057b8; font-size: 16px; font-weight: bold;');
+        console.log('%c🌻 Thomas → Serafine: "No quiero vivir en un mundo en el que tú no estés" 🌻', 'color: #ffd700; font-size: 12px;');
+        console.log('%c💙 El azul es mi color favorito desde que vi tus ojos 💙', 'color: #0057b8; font-size: 11px;');
+    </script>
+</body>
+</html>
